@@ -13,7 +13,7 @@ ghn-seminar/
 │   └── config.py       # Đọc cấu hình từ .env
 ├── run.py
 ├── requirements.txt
-└── .env.example
+└── .env
 ```
 
 ## Bước 1 – Chuẩn bị môi trường
@@ -29,6 +29,8 @@ pip install -r requirements.txt
 3. Tạo cửa hàng (shop) → lấy **ShopId**
 
 ## Bước 3 – Cấu hình
+Vào file .env
+
 Điền `GHN_TOKEN`, `GHN_SHOP_ID`
 
 ## Bước 4 – Chạy server
