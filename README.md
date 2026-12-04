@@ -100,6 +100,7 @@ Không cần gửi `service_type_id`: server tự chọn theo khối lượng (`
   "content": "Quần áo"
 }
 ```
+- Thay `to_district_id` và `to_ward_code` bằng cặp mã thật (khớp địa chỉ) lấy từ master-data.
 - `payment_type_id`: `1` = Shop trả phí, `2` = Người nhận trả phí.
 - `required_note`: `CHOTHUHANG` | `CHOXEMHANGKHONGTHU` | `KHONGCHOXEMHANG`.
 - Nếu không gửi `items`, server tự tạo 1 mục từ `content` và `weight`.
