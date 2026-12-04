@@ -13,6 +13,24 @@ app = FastAPI(
     version="1.0.0",
 )
 
+def apply_service_type(data: dict) -> dict:
+    """Tự chọn dịch vụ theo khối lượng: <20kg -> 2 (nhẹ), >=20kg -> 5 (nặng)."""
+    if data["weight"] >= 20000:
+        data["service_type_id"] = 5
+        if not data.get("items"):
+            data["items"] = [{
+                "name": data.get("content") or "Hàng hóa",
+                "quantity": 1,
+                "weight": data["weight"],
+                "length": data.get("length", 1),
+                "width": data.get("width", 1),
+                "height": data.get("height", 1),
+                "price": data.get("insurance_value", 0),
+            }]
+    else:
+        data["service_type_id"] = 2
+    return data
+
 @app.exception_handler(GHNError)
 async def ghn_error_handler(request, exc: GHNError):
     return JSONResponse(status_code=exc.status_code,
@@ -38,30 +56,13 @@ async def wards(district_id: int = Query(..., examples=[1444])):
 # ---------------- 1. Shipping fee ----------------
 @app.post("/shipping/fee", tags=["1. Shipping fee"], summary="Ước tính phí")
 async def shipping_fee(req: FeeRequest):
-    data = req.model_dump()
-
-    if data["weight"] >= 20000:
-        data["service_type_id"] = 5
-        data["items"] = [
-            {
-                "name": "Hàng hóa",
-                "quantity": 1,
-                "weight": data["weight"],
-                "length": data["length"],
-                "width": data["width"],
-                "height": data["height"],
-                "price": data.get("insurance_value", 0)
-            }
-        ]
-    else:
-        data["service_type_id"] = 2
-
-    return await ghn.calculate_fee(data)    
+    data = apply_service_type(req.model_dump())
+    return await ghn.calculate_fee(data)  
 
 # ---------------- 2. Order creation ----------------
 @app.post("/orders", tags=["2. Order creation"], summary="Tạo đơn vận chuyển", status_code=201)
 async def create_order(req: CreateOrderRequest):
-    payload = req.model_dump(exclude_none=True)
+    payload = apply_service_type(req.model_dump(exclude_none=True))
     if not payload.get("items"):
         payload["items"] = [{"name": req.content, "quantity": 1, "weight": req.weight}]
     return await ghn.create_order(payload)
